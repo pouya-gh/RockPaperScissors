@@ -1,16 +1,194 @@
+using System;
+using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 
 public class GameManager : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    public enum TurnChoice
+    {
+        Rock,
+        Paper,
+        Scissors
+    }
+    public TurnChoice m_currentPlayerChoice, m_currentCpuChoice;
+
+    public enum Actor
+    {
+        Player,
+        Cpu,
+        None
+    }
+
+    public enum GameState
+    {
+        Start,
+        PlayerTurn,
+        CPUTurn,
+        GameOver
+    }
+
+    private GameState m_state = GameState.Start;
+
+    public GameState State
+    {
+        get { return m_state; }
+    }
+
+
+    public struct TurnResult
+    {
+        public TurnChoice PlayerChoice;
+        public TurnChoice CpuChoice;
+
+        public Actor TurnWinner;
+
+    }
+    private int m_playerScore, m_cpuScore;
+
+    public int PlayerScore
+    {
+        get { return m_playerScore; }
+    }
+
+    public int CpuScore
+    {
+        get { return m_cpuScore; }
+    }
+
+
+    private List<TurnResult> m_turnsHistory;
+    public List<TurnResult> TurnsHistory
+    {
+        get { return m_turnsHistory; }
+    }
+
+    private Actor m_matchWinner;
+
+    public UIManager m_uiManager;
+
+    public Actor MatchWinner
+    {
+        get { return m_matchWinner; }
+    }
+
     void Start()
     {
-        
+        ResetGame();
     }
 
     // Update is called once per frame
     void Update()
     {
-        
+        if (m_state == GameState.CPUTurn)
+        {
+            m_currentCpuChoice = (TurnChoice)UnityEngine.Random.Range(0, 3);
+            ResolveChoices();
+
+            if (m_playerScore == 5 || m_cpuScore == 5)
+            {
+                m_matchWinner = m_playerScore == 5 ? Actor.Player : Actor.Cpu;
+                m_state = GameState.GameOver;
+            }
+            else
+            {
+                m_state = GameState.PlayerTurn;
+            }
+
+            m_uiManager.ResetUi();
+        }
+    }
+
+    void ResetGame()
+    {
+        if (m_turnsHistory == null) m_turnsHistory = new List<TurnResult>();
+        m_turnsHistory.Clear();
+        m_state = GameState.Start;
+        m_matchWinner = Actor.None;
+        m_playerScore = 0;
+        m_cpuScore = 0;
+        m_uiManager.ResetUi();
+    }
+
+    
+
+    void ResolveChoices()
+    {
+        /*
+        This works because of the order of choice enum. 
+        */
+        int choice_diff = m_currentPlayerChoice - m_currentCpuChoice;
+        Actor turnWinner;
+        if (choice_diff == 0)
+        {
+            // Draw
+            turnWinner = Actor.None;
+        }
+        else if (choice_diff == 1 || choice_diff == -2)
+        {
+            // player wins
+            m_playerScore++;
+            turnWinner = Actor.Player;
+        }
+        else
+        {
+            // cpu wins
+            m_cpuScore++;
+            turnWinner = Actor.Cpu;
+        }
+
+        m_turnsHistory.Add(
+            new TurnResult
+            {
+                PlayerChoice = m_currentPlayerChoice,
+                CpuChoice = m_currentCpuChoice,
+                TurnWinner = turnWinner
+            });
+        // if (m_currentCpuChoice == m_currentPlayerChoice)
+        //     {
+        //         // its a draw
+        //     }
+        // switch (m_currentPlayerChoice)
+        // {
+        //     case TurnChoice.Rock:
+        //         if (m_currentCpuChoice == TurnChoice.Scissors)
+        //         {
+        //             // player wins
+        //         }
+        //         else
+        //         {
+        //             // cpu wins        
+        //         }
+        //         break;
+        //     case TurnChoice.Paper:
+        //         if (m_currentCpuChoice == TurnChoice.Rock)
+        //         {
+        //             // player wins
+        //         }
+        //         else
+        //         {
+        //             // cpu wins        
+        //         }
+        //         break;
+        //     case TurnChoice.Scissors:
+        //         if (m_currentCpuChoice == TurnChoice.Paper)
+        //         {
+        //             // player wins
+        //         }
+        //         else
+        //         {
+        //             // cpu wins        
+        //         }
+        //         break;
+        // }
+    }
+
+    public void PlayerChoice(TurnChoice choice)
+    {
+        if (m_state == GameState.PlayerTurn)
+        {
+            m_currentPlayerChoice = choice;
+            m_state = GameState.CPUTurn;
+        }
     }
 }
