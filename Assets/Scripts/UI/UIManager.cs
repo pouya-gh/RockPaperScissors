@@ -11,11 +11,17 @@ public class UIManager : MonoBehaviour
 
     public GameObject m_scoresTableRowPrefab;
     public GameObject m_scoesTableContent;
+
+    public Animator m_scoresTableAnimator;
+
+    private int m_openParamterId;
+
     GameManager m_gameManager;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    void Awake()
     {
-        m_gameManager = GameObject.Find("GameManager").GetComponent<GameManager>();
+        m_gameManager = GameObject.Find("Main Camera").GetComponent<GameManager>();
+        m_openParamterId = Animator.StringToHash("Open");
     }
 
     // Update is called once per frame
@@ -35,7 +41,7 @@ public class UIManager : MonoBehaviour
     {
         for (int i = 0; i < m_playerChoicePanel.transform.childCount; i++)
         {
-            m_playerChoicePanel.transform.GetChild(i).GetComponent<Button>().enabled = true;
+            m_playerChoicePanel.transform.GetChild(i).GetComponent<Button>().interactable = true;
         }
     }
 
@@ -79,7 +85,7 @@ public class UIManager : MonoBehaviour
     {
         for (int i = 0; i < m_scoesTableContent.transform.childCount; i++)
         {
-            Destroy(m_scoesTableContent.transform.GetChild(i));
+            Destroy(m_scoesTableContent.transform.GetChild(i).gameObject);
         }
 
         foreach (var h in m_gameManager.TurnsHistory)
@@ -103,5 +109,10 @@ public class UIManager : MonoBehaviour
                 cpuImage.color = Color.yellow;
             }
         }
+    }
+
+    public void SetScoresTableMenuAnimState(bool open)
+    {
+        m_scoresTableAnimator.SetBool(m_openParamterId, open);
     }
 }
