@@ -11,7 +11,17 @@ public class GameManager : MonoBehaviour
         Paper,
         Scissors
     }
-    public TurnChoice m_currentPlayerChoice, m_currentCpuChoice;
+    private TurnChoice m_currentPlayerChoice;
+    public TurnChoice CurrentPlayerChoice
+    {
+        get { return m_currentPlayerChoice; }
+    }
+
+    private TurnChoice m_currentCpuChoice;
+    public TurnChoice CurrentCpuChoice
+    {
+        get { return m_currentCpuChoice; }
+    }
 
     public enum Actor
     {
@@ -83,6 +93,7 @@ public class GameManager : MonoBehaviour
         if (m_state == GameState.CPUTurn)
         {
             m_currentCpuChoice = (TurnChoice)UnityEngine.Random.Range(0, 3);
+            Debug.Log(m_currentCpuChoice);
             ResolveChoices();
 
             if (m_playerScore == 5 || m_cpuScore == 5)
@@ -110,7 +121,7 @@ public class GameManager : MonoBehaviour
         m_uiManager.ResetUi();
     }
 
-    
+
 
     void ResolveChoices()
     {
@@ -183,12 +194,27 @@ public class GameManager : MonoBehaviour
         // }
     }
 
-    public void PlayerChoice(TurnChoice choice)
+    public void PlayerChoice(int choice)
     {
         if (m_state == GameState.PlayerTurn)
         {
-            m_currentPlayerChoice = choice;
+            m_currentPlayerChoice = (TurnChoice)choice;
             m_state = GameState.CPUTurn;
+        }
+    }
+
+    public void StartButtonPressed()
+    {
+        if (m_state == GameState.Start)
+        {
+            m_state = GameState.PlayerTurn;
+            // ResetGame();
+            m_uiManager.ResetUi();
+        }
+        else //if (m_state == GameState.GameOver)
+        {
+            ResetGame();
+            m_uiManager.ResetUi();
         }
     }
 }
