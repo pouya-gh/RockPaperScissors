@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using System;
 
 public class UIManager : MonoBehaviour
 {
@@ -204,6 +205,8 @@ public class UIManager : MonoBehaviour
                 playerImage.color = Color.yellow;
                 cpuImage.color = Color.yellow;
             }
+            obj.transform.GetChild(0).GetComponentInChildren<TMP_Text>().text = h.PlayerScore.ToString();
+            obj.transform.GetChild(1).GetComponentInChildren<TMP_Text>().text = h.CPUScore.ToString();
         }
     }
 

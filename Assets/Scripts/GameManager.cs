@@ -57,6 +57,9 @@ public class GameManager : MonoBehaviour
         public TurnChoice PlayerChoice;
         public TurnChoice CpuChoice;
 
+        public int PlayerScore;
+        public int CPUScore;
+
         public Actor TurnWinner;
 
     }
@@ -168,6 +171,8 @@ public class GameManager : MonoBehaviour
             {
                 PlayerChoice = m_currentPlayerChoice,
                 CpuChoice = m_currentCpuChoice,
+                PlayerScore = m_playerScore,
+                CPUScore = m_cpuScore,
                 TurnWinner = turnWinner
             });
         // if (m_currentCpuChoice == m_currentPlayerChoice)
