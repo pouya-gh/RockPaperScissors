@@ -2727,6 +2727,7 @@ MonoBehaviour:
   m_miniScoreText: {fileID: 1625214712}
   m_gameResultText: {fileID: 624066826}
   m_promptText: {fileID: 624066826}
+  m_startButtonText: {fileID: 1923621451}
   m_scoresTableRowPrefab: {fileID: 3827254410499265887, guid: 934133331494cc842b5af3818d983871, type: 3}
   m_scoesTableContent: {fileID: 1803269963}
   m_scoresTableAnimator: {fileID: 1687225352}

@@ -1,23 +1,33 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
-using System;
 
+// i went for an event based approach for the ui so it doesn't need te get reset every frame.
 public class UIManager : MonoBehaviour
 {
-    public GameObject m_playerChoicePanel,
-                      m_scoresMenu;
+    public GameObject m_playerChoicePanel, // player choice buttons parent.
+                      m_scoresMenu; // scores menu parent
 
-    public TMP_Text m_playerScoreText, m_cpuScoreText, m_miniScoreText, m_gameResultText, m_promptText;
+    public TMP_Text m_playerScoreText, // text used to show player score in the scores table
+                    m_cpuScoreText, // text used to show cpu score in the score table
+                    m_miniScoreText, // text used to show scores in the show scores table button
+                    m_gameResultText, // used to show game result
+                    m_promptText, // used to show game result
+                    m_startButtonText; // start button text
 
+    // prefab used to populate socres table.
     public GameObject m_scoresTableRowPrefab;
+    // where scores tables row are instantiated
     public GameObject m_scoesTableContent;
 
+    // used to show/hide scores table
     public Animator m_scoresTableAnimator;
+    // used for a effect to show cpu choice
     public Animator m_cpuChoicesAnimator;
     private int m_openParamterId;
     private int m_sweepParameterId, m_rockParamId, m_paperParamId, m_scissorsParamId;
 
+    // gameobjects of the cpu options in order they appear in the hierarchy
     public GameObject[] m_cpuOptionsGameObjects;
 
     GameManager m_gameManager;
@@ -33,13 +43,7 @@ public class UIManager : MonoBehaviour
         m_scissorsParamId = Animator.StringToHash("Scissors");
     }
 
-    public void ResetUi()
-    {
-        UpdatePrompts();
-        UpdateScoreUi();
-        ResetActorsChoicesUi();
-    }
-
+    // reset the ui based on the game state.
     public void UpdateUi()
     {
         UpdatePrompts();
@@ -47,6 +51,7 @@ public class UIManager : MonoBehaviour
         UpdateActorsChoicesUi();
     }
 
+    // called when cpu makes a choice to activated the image of the choice
     public void SetCpuChoicesPanelImage(GameManager.TurnChoice cpuChoice)
     {
         m_cpuChoicesAnimator.SetBool(m_sweepParameterId, false);
@@ -70,6 +75,7 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    // sets the visual of the choices of actors (player and cpu) based on game state.
     void UpdateActorsChoicesUi()
     {
         switch (m_gameManager.State)
@@ -98,11 +104,6 @@ public class UIManager : MonoBehaviour
                     b.interactable = false;
                 }
                 buttons[(int)m_gameManager.CurrentPlayerChoice].interactable = true;
-                // for (int i = 0; i < m_playerChoicePanel.transform.childCount; i++)
-                // {
-                //     m_playerChoicePanel.transform.GetChild(i).GetComponent<Button>().interactable = false;
-                // }
-                // m_playerChoicePanel.transform.GetChild((int)m_gameManager.CurrentPlayerChoice).GetComponent<Button>().interactable = true;
 
                 if (!m_cpuChoicesAnimator.GetBool(m_sweepParameterId) &&
                     m_gameManager.HasCpuChoiceStarted)
@@ -116,61 +117,41 @@ public class UIManager : MonoBehaviour
         }
     }
 
-    void ResetActorsChoicesUi()
-    {
-        if (m_gameManager.State == GameManager.GameState.GameOver)
-        {
-            return;
-        }
-        for (int i = 0; i < m_playerChoicePanel.transform.childCount; i++)
-        {
-            m_playerChoicePanel.transform.GetChild(i).GetComponent<Button>().interactable = true;
-        }
-
-        foreach (var op in m_cpuOptionsGameObjects)
-        {
-            op.SetActive(false);
-        }
-        m_cpuOptionsGameObjects[(int)m_gameManager.CurrentCpuChoice].SetActive(true);
-
-
-        if (m_gameManager.State == GameManager.GameState.CPUTurn)
-        {
-            if (m_gameManager.HasCpuChoiceStarted)
-                m_cpuChoicesAnimator.SetBool(m_sweepParameterId, true);
-            else
-                m_cpuChoicesAnimator.SetBool(m_sweepParameterId, false);
-        }
-    }
-
+    // updates game prompt text based on game state.
     void UpdatePrompts()
     {
         switch (m_gameManager.State)
         {
             case GameManager.GameState.Start:
                 m_promptText.text = "Press Start When ready!";
+                m_startButtonText.text = "Start";
                 break;
             case GameManager.GameState.PlayerTurn:
                 m_promptText.text = "Make a Choice!";
+                m_startButtonText.text = "Restart";
                 break;
             case GameManager.GameState.CPUTurn:
                 m_promptText.text = "CPU is making a choice";
+                m_startButtonText.text = "Restart";
                 break;
             case GameManager.GameState.GameOver:
                 if (m_gameManager.MatchWinner == GameManager.Actor.Player)
                     m_promptText.text = "Winner!";
                 else
                     m_promptText.text = "You Lose! Better Luck Next Time!";
+                m_startButtonText.text = "Restart";
                 break;
         }
     }
 
+    // updates scores table texts and visuals based on game state.
     void UpdateScoreUi()
     {
         UpdateScoresMenuTexts();
         UpdateScoreMenuTable();
     }
 
+    // updates scores ui texts
     void UpdateScoresMenuTexts()
     {
         m_playerScoreText.text = "You\n" + m_gameManager.PlayerScore;
@@ -178,6 +159,7 @@ public class UIManager : MonoBehaviour
         m_miniScoreText.text = "You - CPU\n" + m_gameManager.PlayerScore + " - " + m_gameManager.CpuScore;
     }
 
+    // updates the game scores ui visuals
     void UpdateScoreMenuTable()
     {
         for (int i = 0; i < m_scoesTableContent.transform.childCount; i++)
@@ -210,19 +192,9 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    // called when player presses scores button for more info.
     public void SetScoresTableMenuAnimState(bool open)
     {
         m_scoresTableAnimator.SetBool(m_openParamterId, open);
     }
-
-    
-
-    // public void UpdateCpuChoice(GameManager.TurnChoice choice)
-    // {
-    //     foreach (var op in m_cpuOptionsGameObjects)
-    //     {
-    //         op.SetActive(false);
-    //     }
-    //     m_cpuOptionsGameObjects[(int)choice].SetActive(true);
-    // }
 }

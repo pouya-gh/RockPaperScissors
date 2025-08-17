@@ -5,25 +5,16 @@ using TMPro;
 using UnityEngine;
 
 public class GameManager : MonoBehaviour
-{
+{   
+    // an enum for actors choices.
     public enum TurnChoice
     {
         Rock,
         Paper,
         Scissors
     }
-    private TurnChoice m_currentPlayerChoice;
-    public TurnChoice CurrentPlayerChoice
-    {
-        get { return m_currentPlayerChoice; }
-    }
 
-    private TurnChoice m_currentCpuChoice;
-    public TurnChoice CurrentCpuChoice
-    {
-        get { return m_currentCpuChoice; }
-    }
-
+    // an enum to show who is who. used for turn history.
     public enum Actor
     {
         Player,
@@ -31,6 +22,7 @@ public class GameManager : MonoBehaviour
         None
     }
 
+    // used for a simple FSM to decide which state of the game we are in. 
     public enum GameState
     {
         Start,
@@ -39,19 +31,7 @@ public class GameManager : MonoBehaviour
         GameOver
     }
 
-    private GameState m_state = GameState.Start;
-
-    public GameState State
-    {
-        get { return m_state; }
-    }
-
-    private bool m_hasCpuChoiceStarted;
-    public bool HasCpuChoiceStarted
-    {
-        get { return m_hasCpuChoiceStarted; }
-    }
-
+    // used for saving the result of each turn in a array
     public struct TurnResult
     {
         public TurnChoice PlayerChoice;
@@ -63,6 +43,38 @@ public class GameManager : MonoBehaviour
         public Actor TurnWinner;
 
     }
+
+    // player's choice for the current turn.
+    private TurnChoice m_currentPlayerChoice;
+    public TurnChoice CurrentPlayerChoice
+    {
+        get { return m_currentPlayerChoice; }
+    }
+
+    // cpu's choice for the current turn.
+    private TurnChoice m_currentCpuChoice;
+    public TurnChoice CurrentCpuChoice
+    {
+        get { return m_currentCpuChoice; }
+    }
+    
+
+    // Game state to decied what must be done.
+    private GameState m_state = GameState.Start;
+
+    public GameState State
+    {
+        get { return m_state; }
+    }
+
+    // used when game is in CPUTurn state to decide whether the proccess of cpu making decition have started or not. 
+    private bool m_hasCpuChoiceStarted;
+    public bool HasCpuChoiceStarted
+    {
+        get { return m_hasCpuChoiceStarted; }
+    }
+
+    // actors' scores so far.
     private int m_playerScore, m_cpuScore;
 
     public int PlayerScore
@@ -75,21 +87,23 @@ public class GameManager : MonoBehaviour
         get { return m_cpuScore; }
     }
 
-
+    // a simple list to save the result of each turn for visual presentation.
     private List<TurnResult> m_turnsHistory;
     public List<TurnResult> TurnsHistory
     {
         get { return m_turnsHistory; }
     }
 
+    // set at the end of each match to show who won.
     private Actor m_matchWinner;
-
-    public UIManager m_uiManager;
-
     public Actor MatchWinner
     {
         get { return m_matchWinner; }
     }
+
+    // reference to ui manager to update ui if neccessary.
+    public UIManager m_uiManager;
+    
 
     void Start()
     {
@@ -99,6 +113,7 @@ public class GameManager : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        // cpu makes a choice if it's cpu's turn and it hasn't started to make a choice yet.
         if (m_state == GameState.CPUTurn && !m_hasCpuChoiceStarted)
         {
             m_hasCpuChoiceStarted = true;
@@ -108,6 +123,7 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    // delays the cpu choice to have some time for a simple waiting animation.
     IEnumerator MakeCpuChoice()
     {
         yield return new WaitForSeconds(1);
@@ -130,6 +146,7 @@ public class GameManager : MonoBehaviour
         m_uiManager.SetCpuChoicesPanelImage(m_currentCpuChoice);
     }
 
+    // resets game to the initial state.
     void ResetGame()
     {
         if (m_turnsHistory == null) m_turnsHistory = new List<TurnResult>();
@@ -138,14 +155,14 @@ public class GameManager : MonoBehaviour
         m_matchWinner = Actor.None;
         m_playerScore = 0;
         m_cpuScore = 0;
-        m_uiManager.ResetUi();
+        m_uiManager.UpdateUi();
     }
 
+    // when both actors have made their choices, this is called to see who wins the turn.
     void ResolveChoices()
     {
-        /*
-        This works because of the order of choice enum. 
-        */
+        // This works because of the order of choice enum and the game rules.
+        
         int choice_diff = m_currentPlayerChoice - m_currentCpuChoice;
         Actor turnWinner;
         if (choice_diff == 0)
@@ -175,45 +192,9 @@ public class GameManager : MonoBehaviour
                 CPUScore = m_cpuScore,
                 TurnWinner = turnWinner
             });
-        // if (m_currentCpuChoice == m_currentPlayerChoice)
-        //     {
-        //         // its a draw
-        //     }
-        // switch (m_currentPlayerChoice)
-        // {
-        //     case TurnChoice.Rock:
-        //         if (m_currentCpuChoice == TurnChoice.Scissors)
-        //         {
-        //             // player wins
-        //         }
-        //         else
-        //         {
-        //             // cpu wins        
-        //         }
-        //         break;
-        //     case TurnChoice.Paper:
-        //         if (m_currentCpuChoice == TurnChoice.Rock)
-        //         {
-        //             // player wins
-        //         }
-        //         else
-        //         {
-        //             // cpu wins        
-        //         }
-        //         break;
-        //     case TurnChoice.Scissors:
-        //         if (m_currentCpuChoice == TurnChoice.Paper)
-        //         {
-        //             // player wins
-        //         }
-        //         else
-        //         {
-        //             // cpu wins        
-        //         }
-        //         break;
-        // }
     }
 
+    // called by buttons and only works if it is players choice.
     public void PlayerChoice(int choice)
     {
         if (m_state == GameState.PlayerTurn)
@@ -224,18 +205,18 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    // called when start button is pressed. Starts the game if game is in start state. otherwise, resets it to the initial state.
     public void StartButtonPressed()
     {
         if (m_state == GameState.Start)
         {
             m_state = GameState.PlayerTurn;
-            // ResetGame();
-            m_uiManager.ResetUi();
+            m_uiManager.UpdateUi();
         }
-        else //if (m_state == GameState.GameOver)
+        else // reset the states for a new game.
         {
             ResetGame();
-            m_uiManager.ResetUi();
+            m_uiManager.UpdateUi();
         }
     }
 }
