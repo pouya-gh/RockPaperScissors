@@ -197,4 +197,10 @@ public class UIManager : MonoBehaviour
     {
         m_scoresTableAnimator.SetBool(m_openParamterId, open);
     }
+
+    // bye bye!
+    public void QuitButtonPressed()
+    {
+        Application.Quit();
+    }
 }
