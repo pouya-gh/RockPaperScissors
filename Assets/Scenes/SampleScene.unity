@@ -1654,8 +1654,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_text: "The rules are simple. \nThe game is Best of 9.\nRock beats Scissors\nPaper
-    beats Rock\nand Scissors Beats Paper.\n\nPress anywhere on the screen to close
-    this window!"
+    beats Rock\nand Scissors Beats Paper.\nPress on the Scores for more Info.\nPress
+    anywhere on the screen to close this window!"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
