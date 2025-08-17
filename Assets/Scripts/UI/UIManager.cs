@@ -13,8 +13,11 @@ public class UIManager : MonoBehaviour
     public GameObject m_scoesTableContent;
 
     public Animator m_scoresTableAnimator;
-
+    public Animator m_cpuChoicesAnimator;
     private int m_openParamterId;
+    private int m_sweepParameterId, m_rockParamId, m_paperParamId, m_scissorsParamId;
+
+    public GameObject[] m_cpuOptionsGameObjects;
 
     GameManager m_gameManager;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -22,35 +25,129 @@ public class UIManager : MonoBehaviour
     {
         m_gameManager = GameObject.Find("Main Camera").GetComponent<GameManager>();
         m_openParamterId = Animator.StringToHash("Open");
-    }
 
-    // Update is called once per frame
-    void Update()
-    {
-
+        m_sweepParameterId = Animator.StringToHash("Sweep");
+        m_rockParamId = Animator.StringToHash("Rock");
+        m_paperParamId = Animator.StringToHash("Paper");
+        m_scissorsParamId = Animator.StringToHash("Scissors");
     }
 
     public void ResetUi()
     {
         UpdatePrompts();
         UpdateScoreUi();
-        ResetPlayerChoicesUi();
+        ResetActorsChoicesUi();
     }
 
-    public void ResetPlayerChoicesUi()
+    public void UpdateUi()
     {
+        UpdatePrompts();
+        UpdateScoreUi();
+        UpdateActorsChoicesUi();
+    }
+
+    public void SetCpuChoicesPanelImage(GameManager.TurnChoice cpuChoice)
+    {
+        m_cpuChoicesAnimator.SetBool(m_sweepParameterId, false);
+        switch (cpuChoice)
+        {
+            case GameManager.TurnChoice.Paper:
+                m_cpuChoicesAnimator.SetBool(m_paperParamId, true);
+                m_cpuChoicesAnimator.SetBool(m_rockParamId, false);
+                m_cpuChoicesAnimator.SetBool(m_scissorsParamId, false);
+                break;
+            case GameManager.TurnChoice.Rock:
+                m_cpuChoicesAnimator.SetBool(m_paperParamId, false);
+                m_cpuChoicesAnimator.SetBool(m_rockParamId, true);
+                m_cpuChoicesAnimator.SetBool(m_scissorsParamId, false);
+                break;
+            case GameManager.TurnChoice.Scissors:
+                m_cpuChoicesAnimator.SetBool(m_paperParamId, false);
+                m_cpuChoicesAnimator.SetBool(m_rockParamId, false);
+                m_cpuChoicesAnimator.SetBool(m_scissorsParamId, true);
+                break;
+        }
+    }
+
+    void UpdateActorsChoicesUi()
+    {
+        switch (m_gameManager.State)
+        {
+            case GameManager.GameState.GameOver:
+                for (int i = 0; i < m_playerChoicePanel.transform.childCount; i++)
+                {
+                    m_playerChoicePanel.transform.GetChild(i).GetComponent<Button>().interactable = false;
+                }
+                break;
+            case GameManager.GameState.Start:
+            case GameManager.GameState.PlayerTurn:
+                for (int i = 0; i < m_playerChoicePanel.transform.childCount; i++)
+                {
+                    m_playerChoicePanel.transform.GetChild(i).GetComponent<Button>().interactable = true;
+                }
+                foreach (var op in m_cpuOptionsGameObjects)
+                {
+                    op.SetActive(false);
+                }
+                break;
+            case GameManager.GameState.CPUTurn:
+                var buttons = m_playerChoicePanel.GetComponentsInChildren<Button>();
+                foreach (var b in buttons)
+                {
+                    b.interactable = false;
+                }
+                buttons[(int)m_gameManager.CurrentPlayerChoice].interactable = true;
+                // for (int i = 0; i < m_playerChoicePanel.transform.childCount; i++)
+                // {
+                //     m_playerChoicePanel.transform.GetChild(i).GetComponent<Button>().interactable = false;
+                // }
+                // m_playerChoicePanel.transform.GetChild((int)m_gameManager.CurrentPlayerChoice).GetComponent<Button>().interactable = true;
+
+                if (!m_cpuChoicesAnimator.GetBool(m_sweepParameterId) &&
+                    m_gameManager.HasCpuChoiceStarted)
+                {
+                    m_cpuChoicesAnimator.SetBool(m_sweepParameterId, true);
+                    m_cpuChoicesAnimator.SetBool(m_paperParamId, false);
+                    m_cpuChoicesAnimator.SetBool(m_rockParamId, false);
+                    m_cpuChoicesAnimator.SetBool(m_scissorsParamId, false);
+                }
+                break;
+        }
+    }
+
+    void ResetActorsChoicesUi()
+    {
+        if (m_gameManager.State == GameManager.GameState.GameOver)
+        {
+            return;
+        }
         for (int i = 0; i < m_playerChoicePanel.transform.childCount; i++)
         {
             m_playerChoicePanel.transform.GetChild(i).GetComponent<Button>().interactable = true;
         }
+
+        foreach (var op in m_cpuOptionsGameObjects)
+        {
+            op.SetActive(false);
+        }
+        m_cpuOptionsGameObjects[(int)m_gameManager.CurrentCpuChoice].SetActive(true);
+
+
+        if (m_gameManager.State == GameManager.GameState.CPUTurn)
+        {
+            if (m_gameManager.HasCpuChoiceStarted)
+                m_cpuChoicesAnimator.SetBool(m_sweepParameterId, true);
+            else
+                m_cpuChoicesAnimator.SetBool(m_sweepParameterId, false);
+        }
     }
 
-    public void UpdatePrompts()
+    void UpdatePrompts()
     {
         switch (m_gameManager.State)
         {
             case GameManager.GameState.Start:
-                m_promptText.text = "Press When ready!";
+                m_promptText.text = "Press Start When ready!";
                 break;
             case GameManager.GameState.PlayerTurn:
                 m_promptText.text = "Make a Choice!";
@@ -67,11 +164,10 @@ public class UIManager : MonoBehaviour
         }
     }
 
-    public void UpdateScoreUi()
+    void UpdateScoreUi()
     {
         UpdateScoresMenuTexts();
         UpdateScoreMenuTable();
-
     }
 
     void UpdateScoresMenuTexts()
@@ -115,4 +211,15 @@ public class UIManager : MonoBehaviour
     {
         m_scoresTableAnimator.SetBool(m_openParamterId, open);
     }
+
+    
+
+    // public void UpdateCpuChoice(GameManager.TurnChoice choice)
+    // {
+    //     foreach (var op in m_cpuOptionsGameObjects)
+    //     {
+    //         op.SetActive(false);
+    //     }
+    //     m_cpuOptionsGameObjects[(int)choice].SetActive(true);
+    // }
 }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -45,6 +46,11 @@ public class GameManager : MonoBehaviour
         get { return m_state; }
     }
 
+    private bool m_hasCpuChoiceStarted;
+    public bool HasCpuChoiceStarted
+    {
+        get { return m_hasCpuChoiceStarted; }
+    }
 
     public struct TurnResult
     {
@@ -90,24 +96,35 @@ public class GameManager : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (m_state == GameState.CPUTurn)
+        if (m_state == GameState.CPUTurn && !m_hasCpuChoiceStarted)
         {
-            m_currentCpuChoice = (TurnChoice)UnityEngine.Random.Range(0, 3);
-            Debug.Log(m_currentCpuChoice);
-            ResolveChoices();
-
-            if (m_playerScore == 5 || m_cpuScore == 5)
-            {
-                m_matchWinner = m_playerScore == 5 ? Actor.Player : Actor.Cpu;
-                m_state = GameState.GameOver;
-            }
-            else
-            {
-                m_state = GameState.PlayerTurn;
-            }
-
-            m_uiManager.ResetUi();
+            m_hasCpuChoiceStarted = true;
+            // m_uiManager.UpdatePrompts();
+            m_uiManager.UpdateUi();
+            StartCoroutine(MakeCpuChoice());
         }
+    }
+
+    IEnumerator MakeCpuChoice()
+    {
+        yield return new WaitForSeconds(1);
+        m_currentCpuChoice = (TurnChoice)UnityEngine.Random.Range(0, 3);
+        Debug.Log(m_currentCpuChoice);
+        ResolveChoices();
+
+        if (m_playerScore == 5 || m_cpuScore == 5)
+        {
+            m_matchWinner = m_playerScore == 5 ? Actor.Player : Actor.Cpu;
+            m_state = GameState.GameOver;
+        }
+        else
+        {
+            m_state = GameState.PlayerTurn;
+        }
+        m_hasCpuChoiceStarted = false;
+
+        m_uiManager.UpdateUi();
+        m_uiManager.SetCpuChoicesPanelImage(m_currentCpuChoice);
     }
 
     void ResetGame()
@@ -120,8 +137,6 @@ public class GameManager : MonoBehaviour
         m_cpuScore = 0;
         m_uiManager.ResetUi();
     }
-
-
 
     void ResolveChoices()
     {
@@ -200,6 +215,7 @@ public class GameManager : MonoBehaviour
         {
             m_currentPlayerChoice = (TurnChoice)choice;
             m_state = GameState.CPUTurn;
+            m_uiManager.UpdateUi();
         }
     }
 
